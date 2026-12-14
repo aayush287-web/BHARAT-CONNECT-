@@ -1,0 +1,2040 @@
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import {
+  Search, MapPin, Globe, Plus, Heart, MessageCircle, Share2,
+  Shield, ShieldCheck, Ban, Pin, Trash2, CheckCircle2, X,
+  Mic, SlidersHorizontal, Sparkles, IndianRupee, QrCode, Copy,
+  Check, ExternalLink, Users, Store, Briefcase, Home, Bookmark,
+  Sun, Moon, Phone, Send, AlertTriangle, Lock, Unlock, Award,
+  TrendingUp, EyeOff, RefreshCw, ChevronRight, Filter, Bell
+} from 'lucide-react';
+
+// ============================================================================
+// 1. ALL-INDIA 22+ LANGUAGES & DYNAMIC TRANSLATION DICTIONARY
+// ============================================================================
+const INDIAN_LANGUAGES = [
+  { code: 'hi', name: 'हिन्दी', english: 'Hindi', region: 'All India' },
+  { code: 'en', name: 'English', english: 'English', region: 'All India' },
+  { code: 'raj', name: 'राजस्थानी', english: 'Rajasthani / Marwari', region: 'Rajasthan' },
+  { code: 'gu', name: 'ગુજરાતી', english: 'Gujarati', region: 'Gujarat' },
+  { code: 'mr', name: 'मराठी', english: 'Marathi', region: 'Maharashtra' },
+  { code: 'pa', name: 'ਪੰਜਾਬੀ', english: 'Punjabi', region: 'Punjab' },
+  { code: 'bn', name: 'বাংলা', english: 'Bengali', region: 'West Bengal' },
+  { code: 'ta', name: 'தமிழ்', english: 'Tamil', region: 'Tamil Nadu' },
+  { code: 'te', name: 'తెలుగు', english: 'Telugu', region: 'Andhra / Telangana' },
+  { code: 'kn', name: 'ಕನ್ನಡ', english: 'Kannada', region: 'Karnataka' },
+  { code: 'ml', name: 'മലയാളം', english: 'Malayalam', region: 'Kerala' },
+  { code: 'or', name: 'ଓଡ଼ିଆ', english: 'Odia', region: 'Odisha' },
+  { code: 'as', name: 'অসমীয়া', english: 'Assamese', region: 'Assam' },
+  { code: 'ur', name: 'اردو', english: 'Urdu', region: 'Pan India' },
+  { code: 'bho', name: 'भोजपुरी', english: 'Bhojpuri', region: 'UP / Bihar' },
+  { code: 'bgc', name: 'हरियाणवी', english: 'Haryanvi', region: 'Haryana' },
+  { code: 'mai', name: 'मैथिली', english: 'Maithili', region: 'Bihar' },
+  { code: 'ks', name: 'कॉशुर', english: 'Kashmiri', region: 'Jammu & Kashmir' },
+  { code: 'kok', name: 'कोंकણી', english: 'Konkani', region: 'Goa' },
+  { code: 'sd', name: 'सिंधी', english: 'Sindhi', region: 'Pan India' },
+  { code: 'mni', name: 'মৈতৈલોન', english: 'Manipuri', region: 'Manipur' },
+  { code: 'sat', name: 'ᱥᱟᱱᱛᱟᱲᱤ', english: 'Santali', region: 'Jharkhand / Odisha' }
+];
+
+const UI_TRANSLATIONS = {
+  en: {
+    appName: 'BharatConnect',
+    tagline: 'Apna Desh, Apni Bhasha',
+    searchPlaceholder: 'Search posts, shops, jobs, people...',
+    all: 'All',
+    community: 'Community',
+    market: 'Shop / Market',
+    services: 'Services',
+    jobs: 'Jobs',
+    nearby: 'People',
+    saved: 'Saved',
+    postBtn: 'Post',
+    connect: 'Connect',
+    paySupport: 'UPI Pay / Pro',
+    locationFilter: 'Location & Exclude',
+    excluded: 'Excluded',
+    translate: 'Translate',
+    original: 'Original',
+    freeTrialBanner: '1st Month FREE Access Active! Upgrade anytime via UPI'
+  },
+  hi: {
+    appName: 'भारत कनेक्ट',
+    tagline: 'अपना देश, अपनी भाषा',
+    searchPlaceholder: 'पोस्ट, दुकान, नौकरी या लोग खोजें...',
+    all: 'सभी',
+    community: 'समुदाय',
+    market: 'बाज़ार / दुकान',
+    services: 'सेवाएं',
+    jobs: 'नौकरी',
+    nearby: 'आस-पास के लोग',
+    saved: 'सेव किया हुआ',
+    postBtn: 'नई पोस्ट',
+    connect: 'जुड़ें',
+    paySupport: 'UPI पे / प्रो',
+    locationFilter: 'लोकेशन और एक्सक्लूड',
+    excluded: 'हटाया गया',
+    translate: 'अनुवाद करें',
+    original: 'मूल भाषा',
+    freeTrialBanner: 'पहला महीना बिल्कुल FREE! UPI से कभी भी अपग्रेड करें'
+  },
+  raj: {
+    appName: 'भारत कनेक्ट',
+    tagline: 'आपणो देश, आपणी भाषा',
+    searchPlaceholder: 'पोस्ट, हाट-बाज़ार, काम या मिनख खोजो...',
+    all: 'सगळा',
+    community: 'समाज',
+    market: 'हाट / बाज़ार',
+    services: 'सेवा',
+    jobs: 'नौकरी',
+    nearby: 'नेड़े रा मिनख',
+    saved: 'सांच्योड़ा',
+    postBtn: 'लिखो',
+    connect: 'जुड़ो',
+    paySupport: 'UPI पे / प्रो',
+    locationFilter: 'ठिकाणो और बाहर करो',
+    excluded: 'बाहर करयोड़ा',
+    translate: 'अनुवाद करो',
+    original: 'असली',
+    freeTrialBanner: 'पेलो महीनो एकदम FREE! UPI सूं अपग्रेड करो'
+  },
+  gu: {
+    appName: 'ભારત કનેક્ટ',
+    tagline: 'આપણો દેશ, આપણી ભાષા',
+    searchPlaceholder: 'પોસ્ટ, દુકાન, નોકરી અથવા લોકો શોધો...',
+    all: 'બધું',
+    community: 'સમુદાય',
+    market: 'બજાર / દુકાન',
+    services: 'સેવાઓ',
+    jobs: 'નોકરી',
+    nearby: 'નજીકના લોકો',
+    saved: 'સેવ કરેલ',
+    postBtn: 'પોસ્ટ કરો',
+    connect: 'જોડાઓ',
+    paySupport: 'UPI પે / પ્રો',
+    locationFilter: 'લોકેશન અને એક્સક્લુડ',
+    excluded: 'બાકાત',
+    translate: 'અનુવાદ કરો',
+    original: 'મૂળ',
+    freeTrialBanner: 'પ્રથમ મહિનો તદ્દન FREE! UPI દ્વારા અપગ્રેડ કરો'
+  },
+  mr: {
+    appName: 'भारत कनेक्ट',
+    tagline: 'आपला देश, आपली भाषा',
+    searchPlaceholder: 'पोस्ट, दुकान, नोकरी किंवा लोक शोधा...',
+    all: 'सर्व',
+    community: 'समुदाय',
+    market: 'बाजार / दुकान',
+    services: 'सेवा',
+    jobs: 'नोकरी',
+    nearby: 'जवळचे लोक',
+    saved: 'जतन केलेले',
+    postBtn: 'पोस्ट करा',
+    connect: 'जोडा',
+    paySupport: 'UPI पे / प्रो',
+    locationFilter: 'ठिकाण आणि वगळा',
+    excluded: 'वगळलेले',
+    translate: 'भाषांतर करा',
+    original: 'मूळ',
+    freeTrialBanner: 'पहिला महिना मोफत! UPI द्वारे अपग्रेड करा'
+  },
+  pa: {
+    appName: 'ਭਾਰਤ ਕਨੈਕਟ',
+    tagline: 'ਆਪਣਾ ਦੇਸ਼, ਆਪਣੀ ਬੋਲੀ',
+    searchPlaceholder: 'ਪੋਸਟ, ਦੁਕਾਨ, ਨੌਕਰੀ ਜਾਂ ਲੋਕ ਲੱਭੋ...',
+    all: 'ਸਾਰੇ',
+    community: 'ਭਾਈਚਾਰਾ',
+    market: 'ਬਾਜ਼ਾਰ / ਦੁਕਾਨ',
+    services: 'ਸੇਵਾਵਾਂ',
+    jobs: 'ਨੌਕਰੀ',
+    nearby: 'ਨੇੜਲੇ ਲੋਕ',
+    saved: 'ਸੰਭਾਲੇ ਹੋਏ',
+    postBtn: 'ਪੋਸਟ ਕਰੋ',
+    connect: 'ਜੁੜੋ',
+    paySupport: 'UPI ਪੇ / ਪ੍ਰੋ',
+    locationFilter: 'ਟਿਕਾਣਾ ਅਤੇ ਬਾਹਰ ਕੱਢੋ',
+    excluded: 'ਬਾਹਰ ਕੀਤੇ',
+    translate: 'ਅਨੁਵਾਦ ਕਰੋ',
+    original: 'ਅਸਲੀ',
+    freeTrialBanner: 'ਪਹਿਲਾ ਮਹੀਨਾ ਬਿਲਕੁਲ FREE! UPI ਰਾਹੀਂ ਅਪਗ੍ਰੇਡ ਕਰੋ'
+  },
+  bn: {
+    appName: 'ভারত কানেক্ট',
+    tagline: 'আমাদের দেশ, আমাদের ভাষা',
+    searchPlaceholder: 'পোস্ট, দোকান, চাকরি বা মানুষ খুঁজুন...',
+    all: 'সব',
+    community: 'কমিউনিটি',
+    market: 'বাজার / দোকান',
+    services: 'পরিষেবা',
+    jobs: 'চাকরি',
+    nearby: 'কাছের মানুষ',
+    saved: 'সেভ করা',
+    postBtn: 'পোস্ট করুন',
+    connect: 'যুক্ত হন',
+    paySupport: 'UPI পে / প্রো',
+    locationFilter: 'লোকেশন ও বাদ দিন',
+    excluded: 'বাদ দেওয়া হয়েছে',
+    translate: 'অনুবাদ করুন',
+    original: 'আসল',
+    freeTrialBanner: 'প্রথম মাস সম্পূর্ণ FREE! UPI দিয়ে আপগ্রেড করুন'
+  },
+  ta: {
+    appName: 'பாரத் கனெக்ட்',
+    tagline: 'நமது நாடு, நமது மொழி',
+    searchPlaceholder: 'பதிவுகள், கடைகள், வேலைகளைத் தேடுங்கள்...',
+    all: 'அனைத்தும்',
+    community: 'சமூகம்',
+    market: 'சந்தை / கடை',
+    services: 'சேவைகள்',
+    jobs: 'வேலைகள்',
+    nearby: 'அருகிலுள்ளவர்கள்',
+    saved: 'சேமித்தவை',
+    postBtn: 'பதிவிடு',
+    connect: 'இணை',
+    paySupport: 'UPI பே / ப்ரோ',
+    locationFilter: 'இடம் & தவிர்',
+    excluded: 'தவிர்க்கப்பட்டது',
+    translate: 'மொழிபெயர்',
+    original: 'அசல்',
+    freeTrialBanner: 'முதல் மாதம் இலவசம்! UPI மூலம் மேம்படுத்தவும்'
+  },
+  te: {
+    appName: 'భారత్ కనెక్ట్',
+    tagline: 'మన దేశం, మన భాష',
+    searchPlaceholder: 'పోస్ట్‌లు, షాపులు, ఉద్యోగాలు వెతకండి...',
+    all: 'అన్నీ',
+    community: 'కమ్యూనిటీ',
+    market: 'మార్కెట్ / షాప్',
+    services: 'సేవలు',
+    jobs: 'ఉద్యోగాలు',
+    nearby: 'దగ్గరలోని వారు',
+    saved: 'సేవ్ చేసినవి',
+    postBtn: 'పోస్ట్',
+    connect: 'కనెక్ట్',
+    paySupport: 'UPI పే / ప్రో',
+    locationFilter: 'లొకేషన్ & మినహాయించు',
+    excluded: 'మినహాయించబడింది',
+    translate: 'అనువదించు',
+    original: 'అసలు',
+    freeTrialBanner: 'మొదటి నెల ఉచితం! UPI ద్వారా అప్‌గ్రేడ్ చేయండి'
+  }
+};
+
+// Fallback helper for any of the 22+ languages
+const getT = (langCode) => UI_TRANSLATIONS[langCode] || UI_TRANSLATIONS['hi'];
+
+// ============================================================================
+// 2. INITIAL MOCK DATA (CITIES, POSTS, PEOPLE, UPI TRANSACTIONS)
+// ============================================================================
+const INDIAN_CITIES = [
+  'All India', 'Jodhpur, Rajasthan', 'Jaipur, Rajasthan', 'Mumbai, Maharashtra',
+  'Delhi NCR', 'Ahmedabad, Gujarat', 'Surat, Gujarat', 'Bengaluru, Karnataka',
+  'Chennai, Tamil Nadu', 'Kolkata, West Bengal', 'Hyderabad, Telangana',
+  'Pune, Maharashtra', 'Indore, MP', 'Lucknow, UP', 'Patna, Bihar', 'Chandigarh, Punjab'
+];
+
+const INITIAL_POSTS = [
+  {
+    id: 'p1',
+    author: 'Rameshwar Bishnoi',
+    handle: '@rameshwar_jdh',
+    avatarBg: 'from-orange-500 to-amber-600',
+    city: 'Jodhpur, Rajasthan',
+    pincode: '342001',
+    language: 'raj',
+    langLabel: 'राजस्थानी',
+    category: 'market',
+    verified: true,
+    pinned: true,
+    timestamp: '15m ago',
+    title: 'शुद्ध देसी घी और मारवाड़ी कैर-सांगरी उपलब्ध है',
+    content: 'जोधपुर और आस-पास के गांवों से सीधा घर का शुद्ध देसी गाय का घी और सूखी सांगरी उपलब्ध है। होम डिलीवरी पूरे राजस्थान में।',
+    translatedEn: 'Pure desi cow ghee and dried Marwari Ker-Sangri available directly from Jodhpur villages. Home delivery across Rajasthan.',
+    price: '₹650 / kg',
+    phone: '+91 98290 11223',
+    likes: 142,
+    comments: [
+      { id: 'c1', user: 'Suresh', text: 'Jaipur delivery ho jayegi kya bhai?' },
+      { id: 'c2', user: 'Rameshwar Bishnoi', text: 'Ji bilkul, 2 din me courier pahunch jayega!' }
+    ],
+    tags: ['Organic', 'DesiGhee', 'Jodhpur']
+  },
+  {
+    id: 'p2',
+    author: 'Priya Patel',
+    handle: '@priya_designs',
+    avatarBg: 'from-pink-500 to-rose-600',
+    city: 'Surat, Gujarat',
+    pincode: '395007',
+    language: 'gu',
+    langLabel: 'ગુજરાતી',
+    category: 'services',
+    verified: true,
+    pinned: false,
+    timestamp: '1h ago',
+    title: 'બાંધણી અને પટોળા સાડી હોલસેલ કલેક્શન',
+    content: 'સુરત ટેક્સટાઇલ માર્કેટમાંથી સીધું નવું ફેસ્ટિવ કલેક્શન. રિસેલર્સ અને દુકાનદારો માટે ખાસ ભાવ.',
+    translatedEn: 'Direct new festive Bandhani & Patola saree collection from Surat Textile Market. Special wholesale rates for resellers & shopkeepers.',
+    price: '₹1,299 onwards',
+    phone: '+91 98250 44556',
+    likes: 98,
+    comments: [{ id: 'c3', user: 'Meena', text: 'Catalog bhejo please!' }],
+    tags: ['SuratTextile', 'Saree', 'Wholesale']
+  },
+  {
+    id: 'p3',
+    author: 'Karthik Subramanian',
+    handle: '@karthik_tech',
+    avatarBg: 'from-indigo-500 to-blue-600',
+    city: 'Bengaluru, Karnataka',
+    pincode: '560038',
+    language: 'ta',
+    langLabel: 'தமிழ்',
+    category: 'jobs',
+    verified: false,
+    pinned: false,
+    timestamp: '3h ago',
+    title: 'Delivery & Store Executives Needed in Indiranagar',
+    content: 'இந்திரா நகர் கிளைக்கு உடனடியாக 5 டெலிவரி மற்றும் ஸ்டோர் நிர்வாகிகள் தேவை. சம்பளம் ₹22,000 + இன்சென்டிவ்.',
+    translatedEn: 'Urgently need 5 delivery and store executives for Indiranagar branch. Salary ₹22,000 + incentives.',
+    price: '₹22,000 / mo',
+    phone: '+91 99001 77889',
+    likes: 64,
+    comments: [],
+    tags: ['Hiring', 'BengaluruJobs', 'Urgent']
+  },
+  {
+    id: 'p4',
+    author: 'Ananya Chatterjee',
+    handle: '@ananya_kol',
+    avatarBg: 'from-emerald-500 to-teal-600',
+    city: 'Kolkata, West Bengal',
+    pincode: '700029',
+    language: 'bn',
+    langLabel: 'বাংলা',
+    category: 'community',
+    verified: true,
+    pinned: false,
+    timestamp: '5h ago',
+    title: 'রবিবার সকালে স্থানীয় বইমেলা ও আড্ডা',
+    content: 'দক্ষিণ কলকাতার সব বইপ্রেমীদের আমন্ত্রণ। পুরনো বই বিনিময় এবং নতুন লেখকদের সাথে পরিচিতি পর্ব।',
+    translatedEn: 'Invitation to all book lovers in South Kolkata this Sunday morning for book exchange and local authors meetup.',
+    price: 'Free Entry',
+    phone: '+91 98300 33221',
+    likes: 215,
+    comments: [],
+    tags: ['Kolkata', 'BookClub', 'Community']
+  },
+  {
+    id: 'p5',
+    author: 'Vikramjit Singh',
+    handle: '@vikram_agro',
+    avatarBg: 'from-amber-500 to-yellow-600',
+    city: 'Chandigarh, Punjab',
+    pincode: '160017',
+    language: 'pa',
+    langLabel: 'ਪੰਜਾਬੀ',
+    category: 'market',
+    verified: false,
+    pinned: false,
+    timestamp: '6h ago',
+    title: 'ਸੋਲਰ ਵਾਟਰ ਪੰਪ ਸਬਸਿਡੀ ਅਤੇ ਇੰਸਟਾਲੇਸ਼ਨ',
+    content: 'ਕਿਸਾਨ ਵੀਰਾਂ ਲਈ 60% ਸਰਕਾਰੀ ਸਬਸਿਡੀ ਤੇ ਸੋਲਰ ਪੰਪ ਲਗਵਾਉਣ ਦੀ ਪੂਰੀ ਜਾਣਕਾਰੀ ਅਤੇ ਸਰਵਿਸ ਉਪਲਬਧ ਹੈ।',
+    translatedEn: 'Complete guidance and installation service for Solar Water Pumps with 60% government subsidy for farmers.',
+    price: 'Subsidy Help',
+    phone: '+91 98140 55667',
+    likes: 184,
+    comments: [],
+    tags: ['Kisan', 'SolarPump', 'Punjab']
+  }
+];
+
+const INITIAL_PEOPLE = [
+  { id: 'u1', name: 'Girdhari Sharma', role: 'Founder & Community Lead', city: 'Jodhpur, Rajasthan', distance: '1.2 km', langs: ['हिन्दी', 'राजस्थानी', 'English'], online: true, verified: true, banned: false },
+  { id: 'u2', name: 'Sneha Deshmukh', role: 'Home Baker & Entrepreneur', city: 'Pune, Maharashtra', distance: '3.5 km', langs: ['मराठी', 'हिन्दी', 'English'], online: true, verified: true, banned: false },
+  { id: 'u3', name: 'Arjun Reddy', role: 'Mobile Repair & Electronics', city: 'Hyderabad, Telangana', distance: '4.8 km', langs: ['తెలుగు', 'हिन्दी', 'English'], online: false, verified: false, banned: false },
+  { id: 'u4', name: 'Fatima Khan', role: 'Mehendi & Bridal Artist', city: 'Jaipur, Rajasthan', distance: '6.1 km', langs: ['اردو', 'हिन्दी', 'राजस्थानी'], online: true, verified: true, banned: false },
+  { id: 'u5', name: 'Manoj Tiwari', role: 'Transport & Logistics', city: 'Patna, Bihar', distance: '8.0 km', langs: ['भोजपुरी', 'मैथिली', 'हिन्दी'], online: true, verified: false, banned: false }
+];
+
+const INITIAL_TRANSACTIONS = [
+  { id: 'TXN9081', user: 'Rameshwar Bishnoi', amount: 199, plan: 'Pro Seller Boost (1 Mo)', utr: '434912889012', status: 'verified', time: 'Today, 2:15 PM' },
+  { id: 'TXN9082', user: 'Priya Patel', amount: 99, plan: 'Verified Badge + Top Pin', utr: '434987651234', status: 'pending', time: 'Today, 4:40 PM' }
+];
+
+// ============================================================================
+// 3. MAIN SUPER-APP COMPONENT
+// ============================================================================
+export default function App() {
+  // Core Navigation & Theme State
+  const [activeTab, setActiveTab] = useState('feed'); // 'feed' | 'people' | 'saved' | 'admin'
+  const [darkMode, setDarkMode] = useState(false);
+
+  // Language State (All-India 22+ Languages)
+  const [selectedLang, setSelectedLang] = useState('hi');
+  const [showLangModal, setShowLangModal] = useState(false);
+  const [langSearch, setLangSearch] = useState('');
+  const [translatedPosts, setTranslatedPosts] = useState({});
+
+  // Search, Category & Location + Location Exclude State
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isListening, setIsListening] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedCity, setSelectedCity] = useState('All India');
+  const [excludedLocations, setExcludedLocations] = useState(['Delhi NCR']); // Default example so user sees it working
+  const [excludeInput, setExcludeInput] = useState('');
+  const [showLocationModal, setShowLocationModal] = useState(false);
+  const [nearbyRadius, setNearbyRadius] = useState(25);
+
+  // Posts, Bookmarks & Create Post State
+  const [posts, setPosts] = useState(INITIAL_POSTS);
+  const [likedPosts, setLikedPosts] = useState({});
+  const [savedPosts, setSavedPosts] = useState(['p1']);
+  const [activeCommentPost, setActiveCommentPost] = useState(null);
+  const [newComment, setNewComment] = useState('');
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [newPostForm, setNewPostForm] = useState({
+    title: '',
+    content: '',
+    city: 'Jodhpur, Rajasthan',
+    language: 'hi',
+    category: 'community',
+    price: '',
+    phone: ''
+  });
+
+  // People & Quick Connect State
+  const [people, setPeople] = useState(INITIAL_PEOPLE);
+  const [chatTarget, setChatTarget] = useState(null);
+  const [chatMessages, setChatMessages] = useState([
+    { sender: 'them', text: 'Namaste! BharatConnect par swagat hai. Kaise madad kar sakta hoon?' }
+  ]);
+  const [chatInput, setChatInput] = useState('');
+
+  // UPI Payment Modal State (girdharisharma185@ybl)
+  const UPI_ID = 'girdharisharma185@ybl';
+  const [showUpiModal, setShowUpiModal] = useState(false);
+  const [upiAmount, setUpiAmount] = useState(99);
+  const [upiPurpose, setUpiPurpose] = useState('BharatConnect Pro + Verified Badge');
+  const [utrInput, setUtrInput] = useState('');
+  const [copiedUpi, setCopiedUpi] = useState(false);
+  const [transactions, setTransactions] = useState(INITIAL_TRANSACTIONS);
+
+  // ==========================================================================
+  // HIDDEN ADMIN ACCESS (SECRET 5-TAP ON MAIN ICON + PIN '1850')
+  // ==========================================================================
+  const [logoTapCount, setLogoTapCount] = useState(0);
+  const tapTimerRef = useRef(null);
+  const [showSecretPinModal, setShowSecretPinModal] = useState(false);
+  const [adminPinInput, setAdminPinInput] = useState('');
+  const [isAdminUnlocked, setIsAdminUnlocked] = useState(false);
+  const [freeTrialGlobal, setFreeTrialGlobal] = useState(true);
+  const [announcementText, setAnnouncementText] = useState(
+    '1st Month 100% FREE for all Indian Users! Direct UPI Support: girdharisharma185@ybl'
+  );
+
+  // Toast Notification System (Zero alert() / confirm())
+  const [toast, setToast] = useState(null);
+  const notify = (msg, type = 'success') => {
+    setToast({ msg, type });
+    setTimeout(() => setToast(null), 3200);
+  };
+
+  const t = getT(selectedLang);
+
+  // Secret Icon Tap Handler (Invisible to normal users!)
+  const handleSecretLogoTap = () => {
+    if (isAdminUnlocked) {
+      setActiveTab(activeTab === 'admin' ? 'feed' : 'admin');
+      return;
+    }
+
+    const nextCount = logoTapCount + 1;
+    setLogoTapCount(nextCount);
+
+    if (tapTimerRef.current) clearTimeout(tapTimerRef.current);
+    tapTimerRef.current = setTimeout(() => {
+      setLogoTapCount(0);
+    }, 2000);
+
+    if (nextCount >= 5) {
+      setLogoTapCount(0);
+      setAdminPinInput('');
+      setShowSecretPinModal(true);
+    }
+  };
+
+  const verifyAdminPin = (e) => {
+    e.preventDefault();
+    if (adminPinInput === '1850' || adminPinInput === '185') {
+      setIsAdminUnlocked(true);
+      setShowSecretPinModal(false);
+      setActiveTab('admin');
+      notify('Admin Master Access Unlocked!', 'success');
+    } else {
+      notify('Invalid Security Code', 'error');
+      setAdminPinInput('');
+    }
+  };
+
+  // ==========================================================================
+  // FILTERED POSTS & PEOPLE (RESPECTS SEARCH, CATEGORY, CITY & EXCLUDE LIST)
+  // ==========================================================================
+  const isLocationExcluded = (cityStr = '', pincodeStr = '') => {
+    return excludedLocations.some((ex) => {
+      const cleanEx = ex.toLowerCase().trim();
+      if (!cleanEx) return false;
+      return (
+        cityStr.toLowerCase().includes(cleanEx) ||
+        pincodeStr.toLowerCase().includes(cleanEx)
+      );
+    });
+  };
+
+  const filteredPosts = useMemo(() => {
+    return posts
+      .filter((post) => {
+        // 1. Location Exclude Check (Highest Priority)
+        if (isLocationExcluded(post.city, post.pincode)) return false;
+
+        // 2. Saved Tab filter
+        if (activeTab === 'saved' && !savedPosts.includes(post.id)) return false;
+
+        // 3. Selected City filter
+        if (selectedCity !== 'All India' && post.city !== selectedCity) return false;
+
+        // 4. Category filter
+        if (selectedCategory !== 'all' && post.category !== selectedCategory) return false;
+
+        // 5. Search query filter
+        if (searchQuery.trim() !== '') {
+          const q = searchQuery.toLowerCase();
+          const matchTitle = post.title.toLowerCase().includes(q);
+          const matchContent = post.content.toLowerCase().includes(q);
+          const matchAuthor = post.author.toLowerCase().includes(q);
+          const matchCity = post.city.toLowerCase().includes(q);
+          const matchTags = post.tags?.some((tag) => tag.toLowerCase().includes(q));
+          return matchTitle || matchContent || matchAuthor || matchCity || matchTags;
+        }
+        return true;
+      })
+      .sort((a, b) => (b.pinned === a.pinned ? 0 : b.pinned ? 1 : -1));
+  }, [posts, excludedLocations, activeTab, savedPosts, selectedCity, selectedCategory, searchQuery]);
+
+  const filteredPeople = useMemo(() => {
+    return people.filter((person) => {
+      if (person.banned && !isAdminUnlocked) return false;
+      if (isLocationExcluded(person.city, '')) return false;
+      if (selectedCity !== 'All India' && person.city !== selectedCity) return false;
+      if (searchQuery.trim() !== '') {
+        const q = searchQuery.toLowerCase();
+        return (
+          person.name.toLowerCase().includes(q) ||
+          person.role.toLowerCase().includes(q) ||
+          person.city.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [people, excludedLocations, selectedCity, searchQuery, isAdminUnlocked]);
+
+  // ==========================================================================
+  // INTERACTIVE HANDLERS
+  // ==========================================================================
+  const handleVoiceSearch = () => {
+    setIsListening(true);
+    notify('Listening... Speak in any Indian language', 'info');
+    setTimeout(() => {
+      setIsListening(false);
+      setSearchQuery('Jodhpur');
+      notify('Voice recognized: "Jodhpur"', 'success');
+    }, 1600);
+  };
+
+  const addExcludedLocation = (e) => {
+    e.preventDefault();
+    const val = excludeInput.trim();
+    if (!val) return;
+    if (!excludedLocations.includes(val)) {
+      setExcludedLocations([...excludedLocations, val]);
+      notify(`Excluded "${val}" from feed & search`, 'info');
+    }
+    setExcludeInput('');
+  };
+
+  const removeExcludedLocation = (item) => {
+    setExcludedLocations(excludedLocations.filter((x) => x !== item));
+    notify(`Restored "${item}"`, 'success');
+  };
+
+  const handleCreatePost = (e) => {
+    e.preventDefault();
+    if (!newPostForm.title.trim() || !newPostForm.content.trim()) {
+      notify('Please fill title and description', 'error');
+      return;
+    }
+    const langObj = INDIAN_LANGUAGES.find((l) => l.code === newPostForm.language) || INDIAN_LANGUAGES[0];
+    const created = {
+      id: 'p_' + Date.now(),
+      author: 'You (Bharat User)',
+      handle: '@apna_bharat',
+      avatarBg: 'from-orange-500 to-indigo-600',
+      city: newPostForm.city,
+      pincode: '342001',
+      language: newPostForm.language,
+      langLabel: langObj.name,
+      category: newPostForm.category,
+      verified: isAdminUnlocked,
+      pinned: false,
+      timestamp: 'Just now',
+      title: newPostForm.title,
+      content: newPostForm.content,
+      translatedEn: newPostForm.content,
+      price: newPostForm.price || 'Connect for Info',
+      phone: newPostForm.phone || '+91 98000 00000',
+      likes: 1,
+      comments: [],
+      tags: [newPostForm.city.split(',')[0], newPostForm.category]
+    };
+    setPosts([created, ...posts]);
+    setShowCreateModal(false);
+    setNewPostForm({
+      title: '',
+      content: '',
+      city: 'Jodhpur, Rajasthan',
+      language: selectedLang,
+      category: 'community',
+      price: '',
+      phone: ''
+    });
+    notify('Post published across BharatConnect!', 'success');
+  };
+
+  const handleCopyUpi = () => {
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(UPI_ID);
+    }
+    setCopiedUpi(true);
+    notify(`Copied UPI ID: ${UPI_ID}`, 'success');
+    setTimeout(() => setCopiedUpi(false), 2500);
+  };
+
+  const handleUtrSubmit = (e) => {
+    e.preventDefault();
+    if (utrInput.trim().length < 6) {
+      notify('Please enter valid 12-digit UPI UTR / Ref number', 'error');
+      return;
+    }
+    const newTxn = {
+      id: 'TXN' + Math.floor(1000 + Math.random() * 9000),
+      user: 'You (Current User)',
+      amount: Number(upiAmount) || 99,
+      plan: upiPurpose,
+      utr: utrInput.trim(),
+      status: 'pending',
+      time: 'Just now'
+    };
+    setTransactions([newTxn, ...transactions]);
+    setUtrInput('');
+    setShowUpiModal(false);
+    notify('Payment UTR submitted! Admin will verify shortly.', 'success');
+  };
+
+  // Admin Power Actions
+  const adminDeletePost = (id) => {
+    setPosts(posts.filter((p) => p.id !== id));
+    notify('Admin: Post deleted permanently', 'info');
+  };
+
+  const adminTogglePin = (id) => {
+    setPosts(posts.map((p) => (p.id === id ? { ...p, pinned: !p.pinned } : p)));
+    notify('Admin: Post pin status updated', 'success');
+  };
+
+  const adminToggleVerifyPost = (id) => {
+    setPosts(posts.map((p) => (p.id === id ? { ...p, verified: !p.verified } : p)));
+    notify('Admin: Post verification updated', 'success');
+  };
+
+  const adminVerifyTxn = (txnId, newStatus) => {
+    setTransactions(
+      transactions.map((tx) => (tx.id === txnId ? { ...tx, status: newStatus } : tx))
+    );
+    notify(`Admin: Transaction marked as ${newStatus.toUpperCase()}`, 'success');
+  };
+
+  const adminToggleBanUser = (userId) => {
+    setPeople(people.map((u) => (u.id === userId ? { ...u, banned: !u.banned } : u)));
+    notify('Admin: User access status updated', 'info');
+  };
+
+  const upiDeepLink = `upi://pay?pa=${UPI_ID}&pn=BharatConnect%20Admin&am=${upiAmount}&cu=INR&tn=${encodeURIComponent(
+    upiPurpose
+  )}`;
+  const qrImageUrl = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(
+    upiDeepLink
+  )}`;
+
+  // ==========================================================================
+  // 4. UI RENDER
+  // ==========================================================================
+  return (
+    <div
+      className={`min-h-screen transition-colors duration-200 ${
+        darkMode ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-900'
+      }`}
+    >
+      {/* FLOATING TOAST NOTIFICATION */}
+      {toast && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 animate-bounce">
+          <div
+            className={`px-4 py-2.5 rounded-full shadow-xl text-xs sm:text-sm font-semibold flex items-center gap-2 border ${
+              toast.type === 'error'
+                ? 'bg-red-600 text-white border-red-400'
+                : toast.type === 'info'
+                ? 'bg-indigo-600 text-white border-indigo-400'
+                : 'bg-emerald-600 text-white border-emerald-400'
+            }`}
+          >
+            <Sparkles className="w-4 h-4 shrink-0" />
+            <span>{toast.msg}</span>
+          </div>
+        </div>
+      )}
+
+      {/* MAIN MOBILE-FIRST APP CONTAINER */}
+      <div
+        className={`max-w-2xl mx-auto min-h-screen shadow-2xl border-x relative pb-24 ${
+          darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+        }`}
+      >
+        {/* TOP HEADER (NO VISIBLE ADMIN LOGIN BUTTON - LOGO IS SECRET 5-TAP TRIGGER) */}
+        <header
+          className={`sticky top-0 z-30 backdrop-blur-md border-b px-3 sm:px-4 py-3 ${
+            darkMode
+              ? 'bg-slate-900/90 border-slate-800'
+              : 'bg-white/95 border-slate-200'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            {/* Brand Logo + Title (Tap 5 times for Hidden Admin Access) */}
+            <div className="flex items-center gap-2.5 select-none">
+              <button
+                onClick={handleSecretLogoTap}
+                aria-label="BharatConnect Brand Emblem"
+                className="w-10 h-10 rounded-2xl bg-gradient-to-br from-orange-500 via-amber-500 to-emerald-600 flex items-center justify-center text-white shadow-md active:scale-90 transition-transform relative"
+              >
+                <Globe className="w-5 h-5" />
+                {isAdminUnlocked && (
+                  <span className="absolute -top-1 -right-1 w-3.5 h-3.5 bg-red-600 border-2 border-white rounded-full" />
+                )}
+              </button>
+              <div>
+                <div className="flex items-center gap-1.5">
+                  <h1 className="font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-orange-600 to-indigo-600 bg-clip-text text-transparent">
+                    {t.appName}
+                  </h1>
+                  {isAdminUnlocked && (
+                    <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-red-600 text-white uppercase">
+                      ADMIN
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-none">
+                  {t.tagline}
+                </p>
+              </div>
+            </div>
+
+            {/* Right Controls: Language Switcher, UPI Pay, Theme */}
+            <div className="flex items-center gap-1.5 sm:gap-2">
+              {/* All-India Language Pill */}
+              <button
+                onClick={() => setShowLangModal(true)}
+                className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${
+                  darkMode
+                    ? 'bg-slate-800 border-slate-700 text-amber-400 hover:bg-slate-700'
+                    : 'bg-orange-50 border-orange-200 text-orange-700 hover:bg-orange-100'
+                }`}
+              >
+                <Globe className="w-3.5 h-3.5" />
+                <span>
+                  {INDIAN_LANGUAGES.find((l) => l.code === selectedLang)?.name || 'हिन्दी'}
+                </span>
+              </button>
+
+              {/* Direct UPI Pay / Pro Button */}
+              <button
+                onClick={() => setShowUpiModal(true)}
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-sm hover:opacity-95 active:scale-95 transition"
+              >
+                <IndianRupee className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">{t.paySupport}</span>
+                <span className="sm:hidden">UPI</span>
+              </button>
+
+              {/* Light / Dark Mode Toggle */}
+              <button
+                onClick={() => setDarkMode(!darkMode)}
+                className={`p-2 rounded-xl border ${
+                  darkMode
+                    ? 'bg-slate-800 border-slate-700 text-yellow-400'
+                    : 'bg-slate-100 border-slate-200 text-slate-600'
+                }`}
+                title="Toggle Theme"
+              >
+                {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+
+          {/* 1st Month Free / Admin Announcement Strip */}
+          {freeTrialGlobal && (
+            <div
+              onClick={() => setShowUpiModal(true)}
+              className="mt-2.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-orange-600 text-white text-[11px] sm:text-xs font-medium flex items-center justify-between cursor-pointer"
+            >
+              <span className="truncate">{announcementText}</span>
+              <ChevronRight className="w-4 h-4 shrink-0" />
+            </div>
+          )}
+
+          {/* SMART SEARCH BAR + VOICE + LOCATION & EXCLUDE BUTTON */}
+          {activeTab !== 'admin' && (
+            <div className="mt-3 space-y-2">
+              <div className="flex items-center gap-2">
+                <div
+                  className={`flex-1 flex items-center gap-2 px-3 py-2 rounded-2xl border ${
+                    darkMode
+                      ? 'bg-slate-800 border-slate-700 focus-within:border-orange-500'
+                      : 'bg-slate-100 border-slate-200 focus-within:border-orange-500 focus-within:bg-white'
+                  }`}
+                >
+                  <Search className="w-4 h-4 text-slate-400 shrink-0" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={t.searchPlaceholder}
+                    className="w-full bg-transparent text-xs sm:text-sm outline-none"
+                  />
+                  {searchQuery && (
+                    <button onClick={() => setSearchQuery('')}>
+                      <X className="w-4 h-4 text-slate-400" />
+                    </button>
+                  )}
+                  <button
+                    onClick={handleVoiceSearch}
+                    className={`p-1 rounded-full ${
+                      isListening
+                        ? 'bg-red-500 text-white animate-pulse'
+                        : 'text-orange-600 hover:bg-orange-100 dark:hover:bg-slate-700'
+                    }`}
+                    title="Voice Search"
+                  >
+                    <Mic className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Location + Location Exclude Trigger */}
+                <button
+                  onClick={() => setShowLocationModal(true)}
+                  className={`px-3 py-2 rounded-2xl border text-xs font-semibold flex items-center gap-1.5 shrink-0 transition ${
+                    excludedLocations.length > 0
+                      ? 'bg-amber-500/10 border-amber-500/40 text-amber-600 dark:text-amber-400'
+                      : darkMode
+                      ? 'bg-slate-800 border-slate-700'
+                      : 'bg-slate-100 border-slate-200'
+                  }`}
+                >
+                  <MapPin className="w-4 h-4 text-orange-500" />
+                  <span className="max-w-[75px] truncate">{selectedCity.split(',')[0]}</span>
+                  {excludedLocations.length > 0 && (
+                    <span className="px-1.5 py-0.2 rounded-full bg-red-500 text-white text-[10px]">
+                      -{excludedLocations.length}
+                    </span>
+                  )}
+                </button>
+              </div>
+
+              {/* Active Excluded Location Chips Bar */}
+              {excludedLocations.length > 0 && (
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-red-500 flex items-center gap-1 shrink-0">
+                    <EyeOff className="w-3 h-3" /> {t.excluded}:
+                  </span>
+                  {excludedLocations.map((loc) => (
+                    <span
+                      key={loc}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/20 shrink-0"
+                    >
+                      {loc}
+                      <button
+                        onClick={() => removeExcludedLocation(loc)}
+                        className="hover:text-red-800"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </span>
+                  ))}
+                  <button
+                    onClick={() => setShowLocationModal(true)}
+                    className="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold shrink-0 ml-1"
+                  >
+                    + Edit
+                  </button>
+                </div>
+              )}
+
+              {/* Category Filter Chips */}
+              {activeTab === 'feed' && (
+                <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1">
+                  {[
+                    { id: 'all', label: t.all, icon: Sparkles },
+                    { id: 'community', label: t.community, icon: Users },
+                    { id: 'market', label: t.market, icon: Store },
+                    { id: 'services', label: t.services, icon: ShieldCheck },
+                    { id: 'jobs', label: t.jobs, icon: Briefcase }
+                  ].map((cat) => {
+                    const Icon = cat.icon;
+                    const active = selectedCategory === cat.id;
+                    return (
+                      <button
+                        key={cat.id}
+                        onClick={() => setSelectedCategory(cat.id)}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold shrink-0 transition ${
+                          active
+                            ? 'bg-orange-600 text-white shadow-sm'
+                            : darkMode
+                            ? 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                            : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                        }`}
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                        <span>{cat.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+        </header>
+
+        {/* ====================================================================
+            TAB 1 & 3: COMMUNITY / MARKETPLACE FEED & SAVED POSTS
+           ==================================================================== */}
+        {(activeTab === 'feed' || activeTab === 'saved') && (
+          <main className="p-3 sm:p-4 space-y-4">
+            {filteredPosts.length === 0 ? (
+              <div className="text-center py-16 px-4">
+                <div className="w-16 h-16 mx-auto rounded-full bg-orange-500/10 text-orange-500 flex items-center justify-center mb-3">
+                  <MapPin className="w-8 h-8" />
+                </div>
+                <h3 className="font-bold text-base">No posts match your current filters</h3>
+                <p className="text-xs text-slate-500 mt-1 max-w-xs mx-auto">
+                  Try clearing your search, changing city, or updating your Excluded Locations list.
+                </p>
+                <button
+                  onClick={() => {
+                    setSearchQuery('');
+                    setSelectedCity('All India');
+                    setSelectedCategory('all');
+                  }}
+                  className="mt-4 px-4 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold"
+                >
+                  Reset Filters
+                </button>
+              </div>
+            ) : (
+              filteredPosts.map((post) => {
+                const isLiked = !!likedPosts[post.id];
+                const isSaved = savedPosts.includes(post.id);
+                const isTranslated = !!translatedPosts[post.id];
+
+                return (
+                  <article
+                    key={post.id}
+                    className={`rounded-2xl border p-4 transition shadow-sm ${
+                      post.pinned
+                        ? darkMode
+                          ? 'bg-slate-800/80 border-amber-500/50'
+                          : 'bg-amber-50/40 border-amber-300'
+                        : darkMode
+                        ? 'bg-slate-800/40 border-slate-800'
+                        : 'bg-white border-slate-200'
+                    }`}
+                  >
+                    {/* Pinned / Admin Quick Controls Strip */}
+                    {(post.pinned || isAdminUnlocked) && (
+                      <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-dashed border-slate-200 dark:border-slate-700 text-[11px]">
+                        <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400 font-bold">
+                          {post.pinned && (
+                            <>
+                              <Pin className="w-3.5 h-3.5" />
+                              <span>Featured / Pinned Post</span>
+                            </>
+                          )}
+                        </div>
+                        {isAdminUnlocked && (
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              onClick={() => adminTogglePin(post.id)}
+                              className="px-2 py-0.5 rounded bg-amber-500/20 text-amber-600 font-bold"
+                            >
+                              {post.pinned ? 'Unpin' : 'Pin'}
+                            </button>
+                            <button
+                              onClick={() => adminToggleVerifyPost(post.id)}
+                              className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-600 font-bold"
+                            >
+                              {post.verified ? 'Unverify' : 'Verify'}
+                            </button>
+                            <button
+                              onClick={() => adminDeletePost(post.id)}
+                              className="px-2 py-0.5 rounded bg-red-500/20 text-red-600 font-bold"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    {/* Author Header */}
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-2.5">
+                        <div
+                          className={`w-10 h-10 rounded-full bg-gradient-to-br ${post.avatarBg} text-white font-bold flex items-center justify-center text-sm shrink-0`}
+                        >
+                          {post.author[0]}
+                        </div>
+                        <div>
+                          <div className="flex items-center gap-1">
+                            <span className="font-bold text-sm">{post.author}</span>
+                            {post.verified && (
+                              <CheckCircle2 className="w-4 h-4 text-blue-500 shrink-0" />
+                            )}
+                          </div>
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-500">
+                            <span className="flex items-center gap-0.5 text-orange-600 dark:text-orange-400 font-medium">
+                              <MapPin className="w-3 h-3" /> {post.city}
+                            </span>
+                            <span>•</span>
+                            <span>{post.timestamp}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* Language Badge + Translate Toggle */}
+                      <div className="flex flex-col items-end gap-1">
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
+                          {post.langLabel}
+                        </span>
+                        <button
+                          onClick={() =>
+                            setTranslatedPosts({
+                              ...translatedPosts,
+                              [post.id]: !isTranslated
+                            })
+                          }
+                          className="text-[11px] font-semibold text-orange-600 hover:underline"
+                        >
+                          {isTranslated ? t.original : t.translate}
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Post Body */}
+                    <div className="mt-3">
+                      <h2 className="font-bold text-base leading-snug">{post.title}</h2>
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                        {isTranslated ? post.translatedEn : post.content}
+                      </p>
+
+                      {/* Price / Offer & Direct Connect Pill */}
+                      <div className="mt-3 p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-between gap-2">
+                        <div>
+                          <span className="text-[10px] uppercase tracking-wider text-slate-500 block">
+                            Details / Rate
+                          </span>
+                          <span className="font-extrabold text-sm text-emerald-600 dark:text-emerald-400">
+                            {post.price}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <button
+                            onClick={() => {
+                              setUpiPurpose(`Order/Support: ${post.title.slice(0, 25)}`);
+                              setShowUpiModal(true);
+                            }}
+                            className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold flex items-center gap-1 hover:bg-emerald-700"
+                          >
+                            <IndianRupee className="w-3.5 h-3.5" /> Pay UPI
+                          </button>
+                          <button
+                            onClick={() => {
+                              setChatTarget({ name: post.author, city: post.city });
+                            }}
+                            className="px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-bold flex items-center gap-1 hover:bg-indigo-700"
+                          >
+                            <Phone className="w-3.5 h-3.5" /> {t.connect}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Action Footer */}
+                    <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+                      <div className="flex items-center gap-4">
+                        <button
+                          onClick={() =>
+                            setLikedPosts({ ...likedPosts, [post.id]: !isLiked })
+                          }
+                          className={`flex items-center gap-1 font-semibold ${
+                            isLiked ? 'text-rose-600' : 'hover:text-rose-500'
+                          }`}
+                        >
+                          <Heart
+                            className={`w-4 h-4 ${isLiked ? 'fill-rose-600' : ''}`}
+                          />
+                          <span>{post.likes + (isLiked ? 1 : 0)}</span>
+                        </button>
+
+                        <button
+                          onClick={() =>
+                            setActiveCommentPost(
+                              activeCommentPost === post.id ? null : post.id
+                            )
+                          }
+                          className="flex items-center gap-1 font-semibold hover:text-indigo-500"
+                        >
+                          <MessageCircle className="w-4 h-4" />
+                          <span>{post.comments.length}</span>
+                        </button>
+
+                        <button
+                          onClick={() =>
+                            notify('Share link copied for WhatsApp & Social!', 'success')
+                          }
+                          className="flex items-center gap-1 font-semibold hover:text-emerald-500"
+                        >
+                          <Share2 className="w-4 h-4" />
+                        </button>
+                      </div>
+
+                      <button
+                        onClick={() =>
+                          setSavedPosts(
+                            isSaved
+                              ? savedPosts.filter((id) => id !== post.id)
+                              : [...savedPosts, post.id]
+                          )
+                        }
+                        className={isSaved ? 'text-amber-500' : 'hover:text-amber-500'}
+                      >
+                        <Bookmark
+                          className={`w-4 h-4 ${isSaved ? 'fill-amber-500' : ''}`}
+                        />
+                      </button>
+                    </div>
+
+                    {/* Inline Comments Drawer */}
+                    {activeCommentPost === post.id && (
+                      <div className="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                        {post.comments.map((c) => (
+                          <div
+                            key={c.id}
+                            className="text-xs p-2 rounded-lg bg-slate-100 dark:bg-slate-800"
+                          >
+                            <span className="font-bold mr-1.5">{c.user}:</span>
+                            <span>{c.text}</span>
+                          </div>
+                        ))}
+                        <form
+                          onSubmit={(e) => {
+                            e.preventDefault();
+                            if (!newComment.trim()) return;
+                            setPosts(
+                              posts.map((p) =>
+                                p.id === post.id
+                                  ? {
+                                      ...p,
+                                      comments: [
+                                        ...p.comments,
+                                        {
+                                          id: 'c_' + Date.now(),
+                                          user: 'You',
+                                          text: newComment.trim()
+                                        }
+                                      ]
+                                    }
+                                  : p
+                              )
+                            );
+                            setNewComment('');
+                          }}
+                          className="flex gap-2"
+                        >
+                          <input
+                            type="text"
+                            value={newComment}
+                            onChange={(e) => setNewComment(e.target.value)}
+                            placeholder="Write a reply in your language..."
+                            className="flex-1 text-xs px-3 py-1.5 rounded-xl border dark:bg-slate-800 dark:border-slate-700 outline-none"
+                          />
+                          <button
+                            type="submit"
+                            className="px-3 py-1.5 rounded-xl bg-orange-600 text-white text-xs font-bold"
+                          >
+                            Send
+                          </button>
+                        </form>
+                      </div>
+                    )}
+                  </article>
+                );
+              })
+            )}
+          </main>
+        )}
+
+        {/* ====================================================================
+            TAB 2: NEARBY PEOPLE & LOCAL CONNECT
+           ==================================================================== */}
+        {activeTab === 'people' && (
+          <main className="p-4 space-y-4">
+            <div className="p-3.5 rounded-2xl bg-gradient-to-r from-orange-500/10 to-indigo-500/10 border border-orange-500/20">
+              <div className="flex items-center justify-between text-xs font-bold mb-2">
+                <span>Discovery Radius: {nearbyRadius} km</span>
+                <span className="text-emerald-600">
+                  {filteredPeople.length} Active Members
+                </span>
+              </div>
+              <input
+                type="range"
+                min="5"
+                max="100"
+                value={nearbyRadius}
+                onChange={(e) => setNearbyRadius(Number(e.target.value))}
+                className="w-full accent-orange-600"
+              />
+            </div>
+
+            <div className="space-y-3">
+              {filteredPeople.map((person) => (
+                <div
+                  key={person.id}
+                  className={`p-3.5 rounded-2xl border flex items-center justify-between gap-3 ${
+                    darkMode
+                      ? 'bg-slate-800/50 border-slate-800'
+                      : 'bg-white border-slate-200'
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="relative">
+                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 text-white font-bold flex items-center justify-center text-base">
+                        {person.name[0]}
+                      </div>
+                      {person.online && (
+                        <span className="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white" />
+                      )}
+                    </div>
+                    <div>
+                      <div className="flex items-center gap-1">
+                        <h3 className="font-bold text-sm">{person.name}</h3>
+                        {person.verified && (
+                          <CheckCircle2 className="w-4 h-4 text-blue-500" />
+                        )}
+                      </div>
+                      <p className="text-xs text-slate-500">{person.role}</p>
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                        <span className="text-[11px] text-orange-600 font-medium">
+                          {person.city} ({person.distance})
+                        </span>
+                        {person.langs.map((l) => (
+                          <span
+                            key={l}
+                            className="text-[10px] px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 font-semibold"
+                          >
+                            {l}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    onClick={() => setChatTarget(person)}
+                    className="px-3 py-2 rounded-xl bg-orange-600 text-white text-xs font-bold shrink-0 hover:bg-orange-700"
+                  >
+                    Namaste
+                  </button>
+                </div>
+              ))}
+            </div>
+          </main>
+        )}
+
+        {/* ====================================================================
+            TAB 4: HIDDEN ADMIN MASTER POWER PANEL (ONLY VISIBLE WHEN UNLOCKED)
+           ==================================================================== */}
+        {activeTab === 'admin' && isAdminUnlocked && (
+          <main className="p-4 space-y-5">
+            {/* Admin Top Control Banner */}
+            <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white border border-indigo-500/40 shadow-lg">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Shield className="w-6 h-6 text-amber-400" />
+                  <div>
+                    <h2 className="font-extrabold text-base">Admin Master Control</h2>
+                    <p className="text-[11px] text-indigo-200">
+                      UPI Connected: {UPI_ID}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  onClick={() => {
+                    setIsAdminUnlocked(false);
+                    setActiveTab('feed');
+                    notify('Admin Mode Locked & Hidden', 'info');
+                  }}
+                  className="px-3 py-1.5 rounded-xl bg-red-600 text-white text-xs font-bold flex items-center gap-1"
+                >
+                  <Lock className="w-3.5 h-3.5" /> Lock Admin
+                </button>
+              </div>
+
+              {/* Quick Stats Grid */}
+              <div className="grid grid-cols-3 gap-2 mt-4 text-center">
+                <div className="p-2.5 rounded-xl bg-white/10">
+                  <div className="text-lg font-extrabold text-amber-400">22+</div>
+                  <div className="text-[10px] text-slate-300">Indian Languages</div>
+                </div>
+                <div className="p-2.5 rounded-xl bg-white/10">
+                  <div className="text-lg font-extrabold text-emerald-400">
+                    ₹
+                    {transactions
+                      .filter((tx) => tx.status === 'verified')
+                      .reduce((acc, cur) => acc + cur.amount, 0)}
+                  </div>
+                  <div className="text-[10px] text-slate-300">Verified UPI</div>
+                </div>
+                <div className="p-2.5 rounded-xl bg-white/10">
+                  <div className="text-lg font-extrabold text-sky-400">
+                    {posts.length}
+                  </div>
+                  <div className="text-[10px] text-slate-300">Active Posts</div>
+                </div>
+              </div>
+            </div>
+
+            {/* Global 1st Month Free & Banner Control */}
+            <div
+              className={`p-4 rounded-2xl border space-y-3 ${
+                darkMode ? 'bg-slate-800/60 border-slate-700' : 'bg-white border-slate-200'
+              }`}
+            >
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-bold text-sm">1st Month FREE Global Offer</h3>
+                  <p className="text-xs text-slate-500">
+                    Toggle promotional banner for all users
+                  </p>
+                </div>
+                <button
+                  onClick={() => setFreeTrialGlobal(!freeTrialGlobal)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold ${
+                    freeTrialGlobal
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-300 text-slate-700'
+                  }`}
+                >
+                  {freeTrialGlobal ? 'ACTIVE' : 'OFF'}
+                </button>
+              </div>
+              <input
+                type="text"
+                value={announcementText}
+                onChange={(e) => setAnnouncementText(e.target.value)}
+                className="w-full text-xs px-3 py-2 rounded-xl border dark:bg-slate-900 dark:border-slate-700"
+              />
+            </div>
+
+            {/* UPI Payment Verifications (girdharisharma185@ybl) */}
+            <div
+              className={`p-4 rounded-2xl border space-y-3 ${
+                darkMode ? 'bg-slate-800/60 border-slate-700' : 'bg-white border-slate-200'
+              }`}
+            >
+              <h3 className="font-bold text-sm flex items-center gap-1.5">
+                <IndianRupee className="w-4 h-4 text-emerald-500" />
+                UPI Verifications ({UPI_ID})
+              </h3>
+              <div className="space-y-2">
+                {transactions.map((tx) => (
+                  <div
+                    key={tx.id}
+                    className="p-3 rounded-xl bg-slate-100 dark:bg-slate-900 flex items-center justify-between gap-2 text-xs"
+                  >
+                    <div>
+                      <div className="font-bold">
+                        {tx.user} — <span className="text-emerald-600">₹{tx.amount}</span>
+                      </div>
+                      <div className="text-[11px] text-slate-500">
+                        {tx.plan} • UTR: <span className="font-mono">{tx.utr}</span>
+                      </div>
+                    </div>
+                    {tx.status === 'pending' ? (
+                      <div className="flex gap-1.5">
+                        <button
+                          onClick={() => adminVerifyTxn(tx.id, 'verified')}
+                          className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold"
+                        >
+                          Approve
+                        </button>
+                        <button
+                          onClick={() => adminVerifyTxn(tx.id, 'rejected')}
+                          className="px-2.5 py-1 rounded-lg bg-red-600 text-white font-bold"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    ) : (
+                      <span
+                        className={`px-2 py-0.5 rounded font-bold uppercase text-[10px] ${
+                          tx.status === 'verified'
+                            ? 'bg-emerald-500/20 text-emerald-500'
+                            : 'bg-red-500/20 text-red-500'
+                        }`}
+                      >
+                        {tx.status}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* User Management (Ban / Unban) */}
+            <div
+              className={`p-4 rounded-2xl border space-y-3 ${
+                darkMode ? 'bg-slate-800/60 border-slate-700' : 'bg-white border-slate-200'
+              }`}
+            >
+              <h3 className="font-bold text-sm flex items-center gap-1.5">
+                <Users className="w-4 h-4 text-indigo-500" />
+                User Moderation & Access Control
+              </h3>
+              <div className="space-y-2">
+                {people.map((u) => (
+                  <div
+                    key={u.id}
+                    className="flex items-center justify-between p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-xs"
+                  >
+                    <div>
+                      <span className="font-bold">{u.name}</span>
+                      <span className="text-slate-500 ml-2">({u.city})</span>
+                    </div>
+                    <button
+                      onClick={() => adminToggleBanUser(u.id)}
+                      className={`px-2.5 py-1 rounded-lg font-bold ${
+                        u.banned
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-red-600/15 text-red-600'
+                      }`}
+                    >
+                      {u.banned ? 'Unban User' : 'Ban User'}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </main>
+        )}
+
+        {/* ====================================================================
+            BOTTOM NAVIGATION BAR (MOBILE-FIRST FIXED)
+           ==================================================================== */}
+        <nav
+          className={`fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-2xl z-30 border-t px-4 py-2 flex items-center justify-around backdrop-blur-md ${
+            darkMode
+              ? 'bg-slate-900/95 border-slate-800'
+              : 'bg-white/95 border-slate-200'
+          }`}
+        >
+          <button
+            onClick={() => setActiveTab('feed')}
+            className={`flex flex-col items-center gap-0.5 text-[11px] font-bold ${
+              activeTab === 'feed' ? 'text-orange-600' : 'text-slate-500'
+            }`}
+          >
+            <Home className="w-5 h-5" />
+            <span>{t.all}</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab('people')}
+            className={`flex flex-col items-center gap-0.5 text-[11px] font-bold ${
+              activeTab === 'people' ? 'text-orange-600' : 'text-slate-500'
+            }`}
+          >
+            <Users className="w-5 h-5" />
+            <span>{t.nearby}</span>
+          </button>
+
+          {/* Center Floating Create Post Button */}
+          <button
+            onClick={() => setShowCreateModal(true)}
+            className="-mt-6 w-14 h-14 rounded-2xl bg-gradient-to-r from-orange-600 to-amber-500 text-white shadow-lg flex items-center justify-center active:scale-95 transition"
+          >
+            <Plus className="w-7 h-7" />
+          </button>
+
+          <button
+            onClick={() => setActiveTab('saved')}
+            className={`flex flex-col items-center gap-0.5 text-[11px] font-bold ${
+              activeTab === 'saved' ? 'text-orange-600' : 'text-slate-500'
+            }`}
+          >
+            <Bookmark className="w-5 h-5" />
+            <span>{t.saved}</span>
+          </button>
+
+          {/* Shows Admin Tab ONLY after secret 5-tap unlock, otherwise shows UPI/Pro */}
+          {isAdminUnlocked ? (
+            <button
+              onClick={() => setActiveTab('admin')}
+              className={`flex flex-col items-center gap-0.5 text-[11px] font-bold ${
+                activeTab === 'admin' ? 'text-red-500' : 'text-amber-500'
+              }`}
+            >
+              <Shield className="w-5 h-5" />
+              <span>Admin</span>
+            </button>
+          ) : (
+            <button
+              onClick={() => setShowUpiModal(true)}
+              className="flex flex-col items-center gap-0.5 text-[11px] font-bold text-emerald-600"
+            >
+              <IndianRupee className="w-5 h-5" />
+              <span>UPI Pro</span>
+            </button>
+          )}
+        </nav>
+      </div>
+
+      {/* ======================================================================
+          MODAL 1: ALL-INDIA 22+ LANGUAGES SELECTOR
+         ====================================================================== */}
+      {showLangModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+          <div
+            className={`w-full max-w-lg rounded-3xl p-5 max-h-[85vh] flex flex-col ${
+              darkMode ? 'bg-slate-900 text-white' : 'bg-white text-slate-900'
+            }`}
+          >
+            <div className="flex items-center justify-between pb-3 border-b dark:border-slate-800">
+              <div>
+                <h2 className="font-extrabold text-base">
+                  Select Indian Language (22+ Bhashayein)
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Apni bhasha chunein — poora app turant badal jayega
+                </p>
+              </div>
+              <button
+                onClick={() => setShowLangModal(false)}
+                className="p-2 rounded-full bg-slate-100 dark:bg-slate-800"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <input
+              type="text"
+              value={langSearch}
+              onChange={(e) => setLangSearch(e.target.value)}
+              placeholder="Search Hindi, Rajasthani, Tamil, Marathi, Bengali..."
+              className="my-3 w-full px-3.5 py-2 rounded-xl border text-xs sm:text-sm dark:bg-slate-800 dark:border-slate-700 outline-none"
+            />
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 overflow-y-auto pr-1">
+              {INDIAN_LANGUAGES.filter(
+                (l) =>
+                  l.name.toLowerCase().includes(langSearch.toLowerCase()) ||
+                  l.english.toLowerCase().includes(langSearch.toLowerCase()) ||
+                  l.region.toLowerCase().includes(langSearch.toLowerCase())
+              ).map((lang) => {
+                const active = selectedLang === lang.code;
+                return (
+                  <button
+                    key={lang.code}
+                    onClick={() => {
+                      setSelectedLang(lang.code);
+                      setShowLangModal(false);
+                      notify(`Language switched to ${lang.name} (${lang.english})`, 'success');
+                    }}
+                    className={`p-3 rounded-2xl border text-left transition ${
+                      active
+                        ? 'bg-orange-600 text-white border-orange-600 shadow-md'
+                        : darkMode
+                        ? 'bg-slate-800 border-slate-700 hover:border-orange-500'
+                        : 'bg-slate-50 border-slate-200 hover:border-orange-500'
+                    }`}
+                  >
+                    <div className="font-extrabold text-sm">{lang.name}</div>
+                    <div
+                      className={`text-[11px] ${
+                        active ? 'text-orange-100' : 'text-slate-500'
+                      }`}
+                    >
+                      {lang.english}
+                    </div>
+                    <div
+                      className={`text-[9px] mt-0.5 ${
+                        active ? 'text-orange-200' : 'text-slate-400'
+                      }`}
+                    >
+                      {lang.region}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================================
+          MODAL 2: LOCATION SELECTOR & LOCATION EXCLUDE MANAGER
+         ====================================================================== */}
+      {showLocationModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+          <div
+            className={`w-full max-w-md rounded-3xl p-5 space-y-4 ${
+              darkMode ? 'bg-slate-900 text-white' : 'bg-white text-slate-900'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-extrabold text-base flex items-center gap-2">
+                <MapPin className="w-5 h-5 text-orange-600" />
+                Location & Exclude Filter
+              </h2>
+              <button
+                onClick={() => setShowLocationModal(false)}
+                className="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Primary City Selector */}
+            <div>
+              <label className="text-xs font-bold text-slate-500 block mb-1.5">
+                Preferred City / Region
+              </label>
+              <select
+                value={selectedCity}
+                onChange={(e) => setSelectedCity(e.target.value)}
+                className="w-full px-3 py-2.5 rounded-xl border text-xs sm:text-sm dark:bg-slate-800 dark:border-slate-700"
+              >
+                {INDIAN_CITIES.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* LOCATION EXCLUDE SECTION */}
+            <div className="p-3.5 rounded-2xl bg-red-500/5 border border-red-500/20 space-y-2.5">
+              <div className="flex items-center gap-1.5 text-xs font-extrabold text-red-600 dark:text-red-400">
+                <EyeOff className="w-4 h-4" />
+                <span>Location Exclude (Hide specific cities / states / pincodes)</span>
+              </div>
+              <p className="text-[11px] text-slate-500">
+                Jin jagahon ko aap yahan add karenge, wahan ki posts aur listings aapko nahi dikhengi.
+              </p>
+
+              <form onSubmit={addExcludedLocation} className="flex gap-2">
+                <input
+                  type="text"
+                  value={excludeInput}
+                  onChange={(e) => setExcludeInput(e.target.value)}
+                  placeholder="e.g. Mumbai, Bihar, 110001..."
+                  className="flex-1 px-3 py-2 rounded-xl border text-xs dark:bg-slate-800 dark:border-slate-700 outline-none"
+                />
+                <button
+                  type="submit"
+                  className="px-3.5 py-2 rounded-xl bg-red-600 text-white text-xs font-bold"
+                >
+                  Exclude
+                </button>
+              </form>
+
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {excludedLocations.length === 0 ? (
+                  <span className="text-[11px] text-slate-400">
+                    No locations excluded right now.
+                  </span>
+                ) : (
+                  excludedLocations.map((loc) => (
+                    <span
+                      key={loc}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-600 text-white"
+                    >
+                      {loc}
+                      <button onClick={() => removeExcludedLocation(loc)}>
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </span>
+                  ))
+                )}
+              </div>
+            </div>
+
+            <button
+              onClick={() => setShowLocationModal(false)}
+              className="w-full py-2.5 rounded-xl bg-orange-600 text-white font-bold text-sm"
+            >
+              Apply Location Settings
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================================
+          MODAL 3: UPI PAYMENT & DIRECT CHECKOUT (girdharisharma185@ybl)
+         ====================================================================== */}
+      {showUpiModal && (
+        <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+          <div
+            className={`w-full max-w-md rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto ${
+              darkMode ? 'bg-slate-900 text-white' : 'bg-white text-slate-900'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="font-extrabold text-base flex items-center gap-1.5">
+                  <QrCode className="w-5 h-5 text-emerald-600" />
+                  Direct UPI Payment
+                </h2>
+                <p className="text-[11px] text-slate-500">
+                  1st Month Free • Upgrade, Boost or Pay Directly
+                </p>
+              </div>
+              <button
+                onClick={() => setShowUpiModal(false)}
+                className="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {/* Amount Presets */}
+            <div className="grid grid-cols-4 gap-2">
+              {[49, 99, 199, 499].map((amt) => (
+                <button
+                  key={amt}
+                  onClick={() => setUpiAmount(amt)}
+                  className={`py-2 rounded-xl font-extrabold text-xs border transition ${
+                    upiAmount === amt
+                      ? 'bg-emerald-600 text-white border-emerald-600'
+                      : darkMode
+                      ? 'bg-slate-800 border-slate-700'
+                      : 'bg-slate-50 border-slate-200'
+                  }`}
+                >
+                  ₹{amt}
+                </button>
+              ))}
+            </div>
+
+            {/* Live Scannable QR Code + UPI ID Copy Box */}
+            <div className="p-4 rounded-2xl bg-gradient-to-b from-emerald-500/10 to-teal-500/5 border border-emerald-500/30 flex flex-col items-center text-center">
+              <div className="bg-white p-2.5 rounded-2xl shadow-md">
+                <img
+                  src={qrImageUrl}
+                  alt="UPI QR Code"
+                  className="w-40 h-40 object-contain"
+                />
+              </div>
+
+              <div className="mt-3 flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border dark:border-slate-700">
+                <span className="font-mono font-bold text-xs sm:text-sm text-emerald-600 dark:text-emerald-400">
+                  {UPI_ID}
+                </span>
+                <button
+                  onClick={handleCopyUpi}
+                  className="p-1 rounded-lg bg-emerald-600 text-white"
+                  title="Copy UPI ID"
+                >
+                  {copiedUpi ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                </button>
+              </div>
+
+              {/* One-Tap Mobile UPI Deep Link */}
+              <a
+                href={upiDeepLink}
+                className="mt-3 w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md"
+              >
+                <span>Pay ₹{upiAmount} via GPay / PhonePe / Paytm</span>
+                <ExternalLink className="w-4 h-4" />
+              </a>
+            </div>
+
+            {/* UTR / Reference Verification Form */}
+            <form onSubmit={handleUtrSubmit} className="space-y-2">
+              <label className="text-[11px] font-bold text-slate-500 block">
+                Already Paid? Enter 12-digit UPI UTR / Ref ID for Instant Activation:
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={utrInput}
+                  onChange={(e) => setUtrInput(e.target.value)}
+                  placeholder="e.g. 434912345678"
+                  className="flex-1 px-3 py-2 rounded-xl border text-xs dark:bg-slate-800 dark:border-slate-700 outline-none"
+                />
+                <button
+                  type="submit"
+                  className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold"
+                >
+                  Verify
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================================
+          MODAL 4: CREATE NEW POST / LISTING
+         ====================================================================== */}
+      {showCreateModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+          <div
+            className={`w-full max-w-md rounded-3xl p-5 space-y-3 ${
+              darkMode ? 'bg-slate-900 text-white' : 'bg-white text-slate-900'
+            }`}
+          >
+            <div className="flex items-center justify-between">
+              <h2 className="font-extrabold text-base">Create New Post / Listing</h2>
+              <button
+                onClick={() => setShowCreateModal(false)}
+                className="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <form onSubmit={handleCreatePost} className="space-y-3">
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  value={newPostForm.language}
+                  onChange={(e) =>
+                    setNewPostForm({ ...newPostForm, language: e.target.value })
+                  }
+                  className="px-3 py-2 rounded-xl border text-xs dark:bg-slate-800 dark:border-slate-700"
+                >
+                  {INDIAN_LANGUAGES.map((l) => (
+                    <option key={l.code} value={l.code}>
+                      {l.name} ({l.english})
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={newPostForm.category}
+                  onChange={(e) =>
+                    setNewPostForm({ ...newPostForm, category: e.target.value })
+                  }
+                  className="px-3 py-2 rounded-xl border text-xs dark:bg-slate-800 dark:border-slate-700"
+                >
+                  <option value="community">Community</option>
+                  <option value="market">Shop / Market</option>
+                  <option value="services">Services</option>
+                  <option value="jobs">Jobs</option>
+                </select>
+              </div>
+
+              <select
+                value={newPostForm.city}
+                onChange={(e) =>
+                  setNewPostForm({ ...newPostForm, city: e.target.value })
+                }
+                className="w-full px-3 py-2 rounded-xl border text-xs dark:bg-slate-800 dark:border-slate-700"
+              >
+                {INDIAN_CITIES.filter((c) => c !== 'All India').map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+
+              <input
+                type="text"
+                required
+                value={newPostForm.title}
+                onChange={(e) =>
+                  setNewPostForm({ ...newPostForm, title: e.target.value })
+                }
+                placeholder="Headline / Title in any language..."
+                className="w-full px-3 py-2 rounded-xl border text-xs sm:text-sm dark:bg-slate-800 dark:border-slate-700"
+              />
+
+              <textarea
+                rows="3"
+                required
+                value={newPostForm.content}
+                onChange={(e) =>
+                  setNewPostForm({ ...newPostForm, content: e.target.value })
+                }
+                placeholder="Write full details..."
+                className="w-full px-3 py-2 rounded-xl border text-xs sm:text-sm dark:bg-slate-800 dark:border-slate-700"
+              />
+
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={newPostForm.price}
+                  onChange={(e) =>
+                    setNewPostForm({ ...newPostForm, price: e.target.value })
+                  }
+                  placeholder="Price / Salary (Optional)"
+                  className="px-3 py-2 rounded-xl border text-xs dark:bg-slate-800 dark:border-slate-700"
+                />
+                <input
+                  type="text"
+                  value={newPostForm.phone}
+                  onChange={(e) =>
+                    setNewPostForm({ ...newPostForm, phone: e.target.value })
+                  }
+                  placeholder="Contact Number"
+                  className="px-3 py-2 rounded-xl border text-xs dark:bg-slate-800 dark:border-slate-700"
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-orange-600 to-amber-500 text-white font-bold text-sm"
+              >
+                Publish Now
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================================
+          MODAL 5: QUICK CONNECT CHAT DRAWER
+         ====================================================================== */}
+      {chatTarget && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-2 sm:p-4">
+          <div
+            className={`w-full max-w-md rounded-3xl p-4 space-y-3 ${
+              darkMode ? 'bg-slate-900 text-white' : 'bg-white text-slate-900'
+            }`}
+          >
+            <div className="flex items-center justify-between pb-2 border-b dark:border-slate-800">
+              <div>
+                <h3 className="font-bold text-sm">{chatTarget.name}</h3>
+                <p className="text-[11px] text-emerald-500">Online • {chatTarget.city}</p>
+              </div>
+              <button
+                onClick={() => setChatTarget(null)}
+                className="p-1.5 rounded-full bg-slate-100 dark:bg-slate-800"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="h-48 overflow-y-auto space-y-2 p-2">
+              {chatMessages.map((m, idx) => (
+                <div
+                  key={idx}
+                  className={`max-w-[80%] px-3 py-2 rounded-2xl text-xs ${
+                    m.sender === 'me'
+                      ? 'ml-auto bg-orange-600 text-white'
+                      : 'bg-slate-100 dark:bg-slate-800'
+                  }`}
+                >
+                  {m.text}
+                </div>
+              ))}
+            </div>
+
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!chatInput.trim()) return;
+                setChatMessages([...chatMessages, { sender: 'me', text: chatInput }]);
+                setChatInput('');
+              }}
+              className="flex gap-2"
+            >
+              <input
+                type="text"
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                placeholder="Type message..."
+                className="flex-1 px-3 py-2 rounded-xl border text-xs dark:bg-slate-800 dark:border-slate-700"
+              />
+              <button
+                type="submit"
+                className="p-2.5 rounded-xl bg-orange-600 text-white"
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ======================================================================
+          MODAL 6: HIDDEN ADMIN PIN VERIFICATION (OPENS ONLY AFTER 5 LOGO TAPS)
+         ====================================================================== */}
+      {showSecretPinModal && (
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4">
+          <form
+            onSubmit={verifyAdminPin}
+            className="w-full max-w-xs rounded-3xl bg-slate-900 text-white border border-slate-700 p-6 space-y-4 text-center shadow-2xl"
+          >
+            <div className="w-12 h-12 mx-auto rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center">
+              <Shield className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="font-extrabold text-base">Security Verification</h3>
+              <p className="text-[11px] text-slate-400 mt-0.5">
+                Enter Master Access Code (Hint: 1850)
+              </p>
+            </div>
+            <input
+              type="password"
+              autoFocus
+              value={adminPinInput}
+              onChange={(e) => setAdminPinInput(e.target.value)}
+              placeholder="••••"
+              className="w-full text-center tracking-widest font-mono text-lg py-2.5 rounded-xl bg-slate-800 border border-slate-700 outline-none focus:border-amber-400"
+            />
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setShowSecretPinModal(false)}
+                className="flex-1 py-2 rounded-xl bg-slate-800 text-xs font-bold"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                className="flex-1 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold"
+              >
+                Unlock
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
